@@ -1,6 +1,7 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:fu_uber/Core/Constants/colorConstants.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:fu_uber/Core/ProviderModels/CurrentRideCreationModel.dart';
@@ -53,15 +54,20 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   try {
-    await Firebase.initializeApp();
-    await PushNotificationService.initialize(navigatorKey);
+    // Firebase solo funciona en mobile, no en web
+    if (!kIsWeb) {
+      await Firebase.initializeApp();
+      await PushNotificationService.initialize(navigatorKey);
+    }
   } catch (e) {
     print('>>> [FCM] Firebase no inicializado: $e');
   }
 
   // Inicializar Foreground Service para ubicación en background
   try {
-    await BackgroundLocationService.initialize();
+    if (!kIsWeb) {
+      await BackgroundLocationService.initialize();
+    }
   } catch (e) {
     print('>>> [BG_SERVICE] No se pudo inicializar: $e');
   }
